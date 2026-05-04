@@ -1,0 +1,32 @@
+version: "3.8"
+
+services:
+  mongodb:
+    image: mongo:latest
+    container_name: chef-mongodb
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo_data:/data/db
+
+  backend:
+    image: youssefa1aa/ai-chef-backend:latest
+    container_name: ai-chef-backend
+    ports:
+      - "2020:2020"
+    environment:
+      - MONGO_URI=mongodb://mongodb:27017/chefdb
+      - OPENAI_API_KEY=${OPENAI_API_KEY}
+    depends_on:
+      - mongodb
+
+  frontend:
+    image: youssefa1aa/ai-chef-frontend:latest
+    container_name: ai-chef-frontend
+    ports:
+      - "5173:80"
+    depends_on:
+      - backend
+
+volumes:
+  mongo_data:
